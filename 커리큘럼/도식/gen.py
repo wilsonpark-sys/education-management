@@ -268,21 +268,75 @@ for i, t in enumerate(["Context 구성", "도구 실행", "멈출 때 판단"]):
 s.save("u3_terms.svg")
 
 # 3단원. 점진적 노출 — AGENTS.md와 스킬 --------------------------------------
-s = Svg(960, 370)
-s.text(480, 32, "맥락에 넣는 시점이 다르다 — 점진적 노출", 20, 700)
-cols = [(200, "세션 시작 때 항상"), (460, "해당 업무를 할 때"), (720, "본문이 가리킬 때")]
-s.rect(186, 58, 248, 262, "gray", fill="#fafafa", dash=True)
-for x, t in cols:
-    s.text(x + 110, 84, t, 15, 700, MUTED)
-s.text(105, 148, "AGENTS.md", 17, 700)
-s.text(105, 258, "스킬\n(SKILL.md)", 17, 700)
-s.box(200, 110, 220, 76, "전체 내용", "blue", 17, 700, "프로젝트 지침")
-s.box(200, 220, 220, 76, "이름·설명", "violet", 17, 700, "어떤 스킬이 있는지")
-s.box(460, 220, 220, 76, "본문", "violet", 17, 700, "업무 절차")
-s.box(720, 220, 220, 76, "스크립트·참고 파일", "violet", 17, 700, "실행하거나 읽음")
-s.arrow(422, 258, 458, 258)
-s.arrow(682, 258, 718, 258)
-s.text(480, 346, "필요한 만큼만 단계적으로 불러와 맥락을 가볍게 유지한다", 14, 500, MUTED)
+MONO = "Consolas, 'D2Coding', 'Malgun Gothic', monospace"
+
+
+def mono(s, x, y, t, size=13, color=INK, weight=500):
+    s.add(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}" font-family="{esc(MONO)}" dominant-baseline="central">{esc(t)}</text>')
+
+
+def filecard(s, x, y, w, name, bands, hh=26):
+    """파일 카드: 파일명 머리띠 + 색 띠(bands: [(color, height)]). 띠 사이는 얇은 구분선만."""
+    total = hh + sum(h for _, h in bands)
+    cid = "clip_" + "".join(ch for ch in name if ch.isalnum()) + f"_{y}"
+    s.add(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{total}" rx="8"/></clipPath>')
+    s.add(f'<g clip-path="url(#{cid})">')
+    s.add(f'<rect x="{x}" y="{y}" width="{w}" height="{hh}" fill="#f3f4f6"/>')
+    yy = y + hh
+    for i, (col, h) in enumerate(bands):
+        s.add(f'<rect x="{x}" y="{yy}" width="{w}" height="{h}" fill="{C[col][0]}"/>')
+        line = "#d1d5db" if i == 0 else LINE
+        s.add(f'<path d="M{x},{yy} L{x + w},{yy}" stroke="{line}" stroke-width="1"/>')
+        yy += h
+    s.add('</g>')
+    s.add(f'<rect x="{x}" y="{y}" width="{w}" height="{total}" rx="8" fill="none" stroke="{LINE}" stroke-width="1.5"/>')
+    # 문서 아이콘 + 파일명
+    ix, iy = x + 12, y + 6
+    s.add(f'<path d="M{ix},{iy} L{ix + 8},{iy} L{ix + 12},{iy + 4} L{ix + 12},{iy + 14} L{ix},{iy + 14} Z" fill="#ffffff" stroke="{MUTED}" stroke-width="1.2" stroke-linejoin="round"/>')
+    s.text(x + 32, y + hh / 2, name, 13, 700, INK, "start")
+    return y + hh
+
+
+s = Svg(960, 570)
+s.text(480, 32, "스킬은 필요한 만큼만 맥락에 들어간다 — 점진적 노출", 20, 700)
+# 왼쪽: 스킬 폴더의 구조 — 세 파일은 같은 폴더의 형제
+s.rect(30, 60, 300, 462, "gray", fill="#fafafa", dash=True)
+s.text(180, 82, "스킬 폴더 — 주간보고/", 15, 700, MUTED)
+fx, fw = 50, 260
+# SKILL.md: 앞부분(이름·설명) + 본문(절차)
+top = filecard(s, fx, 100, fw, "SKILL.md", [("violet", 94), ("rose", 98)])
+for i, t in enumerate(["---", "name: 주간보고", "description: 주간 보고서를", "쓸 때 사용", "---"]):
+    mono(s, 64 + (36 if i == 3 else 0), top + 11 + i * 18, t, 13, C["violet"][1] if t == "---" else INK)
+b = top + 94
+mono(s, 64, b + 16, "## 절차", 13, INK, 700)
+for i, t in enumerate(["1. 이번 주 자료를 모은다", "2. 집계.py로 수치를 낸다", "3. 양식.md에 맞춰 쓴다"]):
+    s.text(64, b + 40 + i * 22, t, 13, 500, INK, "start")
+# 참고 파일 · 스크립트
+for y, name, lines in [(332, "양식.md", ["# 주간 보고 양식", "1. 이번 주 한 일 …"]),
+                       (424, "집계.py", ["# 이번 주 수치를 합산", "print(합계표)"])]:
+    top = filecard(s, fx, y, fw, name, [("green", 52)])
+    for i, t in enumerate(lines):
+        mono(s, 64, top + 15 + i * 22, t, 13, INK, 700 if i == 0 and name == "양식.md" else 500)
+# 오른쪽: 시점별 컨텍스트 윈도우
+heads = [("① 세션 시작", "항상 들어가는 것"),
+         ("② “주간 보고 써 줘”", "스킬 본문을 불러옴"),
+         ("③ 절차를 따라가며", "가리킨 파일을 읽고 실행")]
+blocks = [("AGENTS.md", "blue"), ("스킬 이름·설명들", "violet"),
+          ("사용자 요청", "gray"), ("주간보고 본문", "rose"),
+          ("양식.md 내용", "green"), ("집계.py 실행 결과", "green")]
+upto = [2, 4, 6]
+cw, gap, x0 = 165, 30, 370
+for c, ((h, sub), n) in enumerate(zip(heads, upto)):
+    x = x0 + c * (cw + gap)
+    s.text(x + cw / 2, 84, h, 14, 700)
+    s.text(x + cw / 2, 106, sub, 12, 500, MUTED)
+    s.rect(x, 124, cw, 398, "gray", r=10, fill="#ffffff")
+    for i, (t, col) in enumerate(blocks[:n]):
+        s.rect(x + 10, 136 + i * 48, cw - 20, 40, col, r=6)
+        s.text(x + cw / 2, 156 + i * 48, t, 13, 600)
+    if c < 2:
+        s.arrow(x + cw + 3, 314, x + cw + gap - 3, 314)
+s.text(647, 546, "각 칸 = 그 시점의 컨텍스트 윈도우", 13, 500, MUTED)
 s.save("u3_progressive_disclosure.svg")
 
 # 3단원. 에이전트 루프와 세션 ------------------------------------------------
@@ -291,7 +345,7 @@ s.text(480, 32, "세션 안에서 도는 에이전트 루프", 20, 700)
 s.rect(40, 60, 640, 380, "gray", fill="#fafafa", dash=True)
 s.text(360, 84, "세션 — 하나의 Context를 이어 가는 작업 단위", 15, 600, MUTED)
 s.rect(80, 110, 230, 290, "blue")
-s.text(195, 134, "Context", 18, 700)
+s.text(195, 134, "Context Window", 18, 700)
 for i, t in enumerate(["지시", "대화 이력", "도구 실행 결과", "도구 실행 결과", "…"]):
     s.rect(100, 156 + i * 46, 190, 36, "gray", r=6, fill="#ffffff")
     s.text(195, 174 + i * 46, t, 14, 600)

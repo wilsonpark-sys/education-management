@@ -194,6 +194,60 @@ s.arrow(830, 183, 800, 226, label="직접 찾아 읽기", lsize=13, loff=(14, 0)
 s.text(710, 330, "찾아 읽은 내용도 입력 맥락에 포함된다", 14, 500, MUTED)
 s.save("u2_provide_vs_find.svg")
 
+# 2단원. 같은 메모를 Markdown과 HTML로 --------------------------------------
+MONO = "Consolas, D2Coding, 'Malgun Gothic', monospace"
+
+
+def rich(s, x, y, segs, size=15, font=None):
+    """segs: [(text, weight, color)] 를 한 줄로 이어 쓴다."""
+    ff = f' font-family="{esc(font)}"' if font else ""
+    spans = "".join(f'<tspan font-weight="{w}" fill="{c}">{esc(t)}</tspan>' for t, w, c in segs)
+    s.add(f'<text x="{x}" y="{y}" font-size="{size}" dominant-baseline="central"{ff} xml:space="preserve">{spans}</text>')
+
+
+s = Svg(960, 400)
+s.text(480, 34, "같은 메모, 세 가지 모습", 20, 700)
+SYM = C["rose"][1]
+panels = [(30, "Markdown 원문", "메모장으로 열면"),
+          (345, "Markdown이 보이는 모습", "AI 채팅 답변처럼"),
+          (660, "HTML", "브라우저로 열면")]
+for x, t, sub in panels:
+    s.rect(x, 62, 270, 270, "gray", fill="#fafafa")
+    s.text(x + 135, 84, t, 16, 700)
+    s.text(x + 135, 106, sub, 13, 500, MUTED)
+    s.rect(x + 20, 124, 230, 192, "gray", r=6, fill="#ffffff", sw=1.5)
+# 1) 원문
+for i, segs in enumerate([[("# ", 700, SYM), ("주간 회의", 500, INK)],
+                          [("**", 700, SYM), ("결정:", 500, INK), ("**", 700, SYM), (" 예산 확정", 500, INK)],
+                          [("- ", 700, SYM), ("광고 시안 검토", 500, INK)],
+                          [("- ", 700, SYM), ("다음 회의 12/14", 500, INK)]]):
+    rich(s, 66, 156 + i * 40, segs, 15, MONO)
+s.arrow(302, 220, 343, 220)
+# 2) 보이는 모습
+s.text(381, 156, "주간 회의", 21, 800, anchor="start")
+rich(s, 381, 202, [("결정:", 800, INK), (" 예산 확정", 400, INK)], 15)
+rich(s, 381, 242, [("•  광고 시안 검토", 400, INK)], 15)
+rich(s, 381, 276, [("•  다음 회의 12/14", 400, INK)], 15)
+# 3) HTML 화면
+bx = 680
+s.add(f'<rect x="{bx}" y="124" width="230" height="22" rx="6" fill="#f3f4f6"/>')
+for i in range(3):
+    s.add(f'<circle cx="{bx + 14 + i * 13}" cy="135" r="4" fill="#d1d5db"/>')
+s.add(f'<rect x="{bx}" y="146" width="230" height="42" fill="{C["blue"][1]}"/>')
+s.text(bx + 16, 167, "주간 회의", 17, 700, "#ffffff", "start")
+s.add(f'<rect x="{bx + 16}" y="200" width="140" height="28" rx="14" fill="{C["green"][0]}" stroke="{C["green"][1]}" stroke-width="1.5"/>')
+s.text(bx + 86, 214, "결정 · 예산 확정", 13, 700, C["green"][1])
+for i, t in enumerate(["광고 시안 검토", "다음 회의 12/14"]):
+    y = 244 + i * 24
+    s.add(f'<rect x="{bx + 16}" y="{y - 6}" width="12" height="12" rx="2" fill="#ffffff" stroke="{LINE}" stroke-width="1.5"/>')
+    s.text(bx + 36, y, t, 13, 500, INK, "start")
+s.add(f'<rect x="{bx + 140}" y="284" width="76" height="26" rx="6" fill="{C["violet"][1]}"/>')
+s.text(bx + 178, 297, "확인 완료", 12, 700, "#ffffff")
+# 아래 설명
+s.text(322, 362, "Markdown — 기호를 붙인 텍스트. 그대로 열어도 읽힌다", 14, 600, MUTED)
+s.text(795, 362, "HTML — 색·버튼까지 브라우저가 그려 준다", 14, 600, MUTED)
+s.save("u2_markdown_vs_html.svg")
+
 # 3단원. 용어 위계 -----------------------------------------------------------
 s = Svg(960, 400)
 s.rect(30, 20, 900, 360, "gray", fill="#fafafa")

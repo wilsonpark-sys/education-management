@@ -194,24 +194,6 @@ s.arrow(830, 183, 800, 226, label="직접 찾아 읽기", lsize=13, loff=(14, 0)
 s.text(710, 330, "찾아 읽은 내용도 입력 맥락에 포함된다", 14, 500, MUTED)
 s.save("u2_provide_vs_find.svg")
 
-# 2단원. 데이터 파이프라인 ---------------------------------------------------
-s = Svg(980, 260)
-s.text(490, 34, "데이터 파이프라인", 20, 700)
-steps = [("원본 수집", "blue"), ("내용 추출", "blue"), ("정리·구조화", "green"),
-         ("저장·색인 구성", "green"), ("검색·조회", "violet"), ("입력 맥락에\n제공", "violet")]
-bw, gap = 136, 26
-x0 = (980 - (bw * 6 + gap * 5)) / 2
-for i, (t, col) in enumerate(steps):
-    x = x0 + i * (bw + gap)
-    s.box(x, 80, bw, 72, t, col, 16, 700)
-    if i < 5:
-        s.arrow(x + bw + 2, 116, x + bw + gap - 2, 116)
-x_src = x0 + bw / 2
-x_idx = x0 + 3 * (bw + gap) + bw / 2
-s.arrow(x_src, 154, x_idx, 154, dash=True, curve=((x_src + x_idx) / 2, 240))
-s.text((x_src + x_idx) / 2, 226, "원본이 바뀌면 가공 자료와 색인도 갱신", 14, 500, MUTED)
-s.save("u2_pipeline.svg")
-
 # 3단원. 용어 위계 -----------------------------------------------------------
 s = Svg(960, 400)
 s.rect(30, 20, 900, 360, "gray", fill="#fafafa")
